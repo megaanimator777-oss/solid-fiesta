@@ -1,0 +1,18 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ls -la
+      - run: unzip -q "$(find . -maxdepth 1 -iname '*.zip' | head -n 1)" -d DizzPlayer
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: 8.7 }
+      - run: cd DizzPlayer && gradle assembleRelease assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: DizzPlayer-apk, path: DizzPlayer/app/build/outputs/apk/release/app-release.apk }
+      - uses: actions/upload-artifact@v4
+        with: { name: DizzPlayer-apk-debug, path: DizzPlayer/app/build/outputs/apk/debug/app-debug.apk }
